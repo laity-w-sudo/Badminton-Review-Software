@@ -7,7 +7,7 @@ const $=q=>document.querySelector(q),app=$('#app'),nav=$('#nav'),file=$('#file')
 const host='https://github.com/laity-w-sudo/Badminton-Review-Software',version='1.0.0',date='2026.12.16'
 let cfg,result,at=0,who=0,tab=0,shot=0,t=0,rate=1,loop=true,play=false,view=0,url='',lastTime,anim,abort,route='home',toastTimer,restore=false,corner=0,points=[],latest,registration,activeView=''
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
-const fmt=t=>Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0')
+const fmt=t=>{const n=Math.round(10*t);return Math.floor(n/600)+':'+((n%600)/10).toFixed(1).padStart(4,'0')}
 function toast(s){let z=$('#toast');z.textContent=s;z.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>z.hidden=true,3600)}
 const btn=(a,label,cl='',title='')=>`<button type="button" class="${cl}" data-do="${a}" ${title?'aria-label="'+title+'"':''}>${label}</button>`
 const press=(a,i,title,cl='round')=>btn(a,ico(i),cl,title)
@@ -186,7 +186,7 @@ function render(){
  <details class="small"><summary>结果依据与局限</summary>${notes()}</details>
  </div></div>`)
  if(available()){
-  attach('#original');film.currentTime=t;film.playbackRate=rate
+  attach('#original');$('#original').style.setProperty('--vw',Math.min(200,cfg.aspect*63)+'dvh');film.currentTime=t;film.playbackRate=rate
  }
  $('#scrub').oninput=e=>{stop();jump(+e.target.value)}
  paint()
@@ -197,7 +197,7 @@ function notes(){return `<p class="small">以画面运动间隔划分片段，�
  <p class="small gap1">自动球路根据连续亮点、两端挥拍和脚下投影推测。默认起止高度为 1.8 / 1.5 米，可在球路编辑中改正。水平速度按指数衰减、竖直方向按抛物线估算，速度和高度仅供训练参考。单机位无法精确测速或自动裁决得分。</p>`}
 function jump(v){t=clamp(v,rally().start,rally().end);if(available())film.currentTime=t;paint()}
 function toggle(){
- if(play)return stop()
+ if(play){stop();paint();return}
  if(t>=rally().end-.02)jump(rally().start)
  play=true;lastTime=performance.now()
  $('#play').innerHTML=ico('pause',23)
@@ -220,12 +220,14 @@ function paint(){
  if(idx<0&&r.shots.length)idx=r.shots.findLastIndex(s=>s.from<=t)
  shot=Math.max(0,idx)
  let s=curr(),live=s&&t>=s.from-.01&&t<=s.to+.01
- $('#timer').textContent=fmt(t-r.start)+' / '+fmt(r.end-r.start)
+ $('#timer').textContent=fmt(t-r.start)+' / '+fmt(r.end-r.start)+(result.demo?'':' · 原片 '+t.toFixed(2)+'s')
  $('#scrub').value=t
  if(view!==2)$('#sim').innerHTML=(cfg.swing?(skeleton(b,who)||'<small>此帧未检出姿态</small>'):stage(people,live?s:null,t,who)+(Object.keys(people).length||live?'':'<small class="overlay center" style="top:69%">此帧站位未确认</small>'))+'<span class="label">'+(cfg.swing?'姿态':'模拟')+'</span>'
  if(view!==1){
   let track=live&&s.path?nearest(s.path,t):null
-  $('#overlay').innerHTML=skeleton(b,who,false)+(track&&Math.abs(track.t-t)<.1?`<i style="position:absolute;left:${track.p[0]*100}%;top:${track.p[1]*100}%;width:10px;height:10px;border-radius:50%;border:2px solid yellow;transform:translate(-50%,-50%)"></i>`:'')
+  const issue=b?diagnosis(result,r,who,t)[0]:''
+  const callout=issue&&b.points&&b.points[11][2]>.45&&!play?`<span class="callout" style="left:${clamp(b.points[11][0],.32,.68)*100}%;top:${clamp(b.points[11][1]-.13,.25,.82)*100}%">${escape(issue)}</span>`:''
+  $('#overlay').innerHTML=skeleton(b,who,false)+callout+(track&&Math.abs(track.t-t)<.1?`<i style="position:absolute;left:${track.p[0]*100}%;top:${track.p[1]*100}%;width:10px;height:10px;border-radius:50%;border:2px solid yellow;transform:translate(-50%,-50%)"></i>`:'')
  }
  const k=[who,tab,shot,Math.floor(t*4)].join('/')
  if(k!==activeView||!play){
@@ -449,5 +451,10 @@ document.addEventListener('click',async e=>{
  activeView='';paint()
 })
 window.addEventListener('pagehide',stop)
+let checked=Date.now()
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)stop()
+ else if(Date.now()-checked>3600000){checked=Date.now();updates(false)}
+})
 window.addEventListener('offline',()=>toast('已离线，本地视频仍可分析'))
 home().then(()=>updates(false))

@@ -95,7 +95,7 @@ export function bodyInfo(points,hand,aspect){
  const good=(...pts)=>pts.every(p=>p&&p[2]>.45)
  const foot=[(points[27][0]+points[28][0])/2,Math.max(points[27][1],points[28][1])]
  const trunk=good(shoulder,hip)?Math.round(Math.atan2(Math.abs(shoulder[0]-hip[0])*aspect,hip[1]-shoulder[1])*180/Math.PI):null
- return {foot,wrist,elbow:good(shoulder,elbow,wrist)?angle(shoulder,elbow,wrist,aspect):null,
+ return {foot,wrist,aspect,elbow:good(shoulder,elbow,wrist)?angle(shoulder,elbow,wrist,aspect):null,
   knee:good(hip,knee,ankle)?angle(hip,knee,ankle,aspect):null,trunk,points,
   feetOK:good(points[27],points[28]),raised:good(shoulder,wrist)&&wrist[1]<shoulder[1]}
 }

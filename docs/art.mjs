@@ -94,7 +94,8 @@ export function skeleton(b,id,contain=true){
   const good=ps.filter(p=>p[2]>.45),xs=good.map(p=>p[0]),ys=good.map(p=>p[1])
   x=Math.min(...xs);y=Math.min(...ys);w=Math.max(.02,Math.max(...xs)-x);h=Math.max(.02,Math.max(...ys)-y)
  }
- const pt=i=>[(ps[i][0]-x)/w*(contain?520:1000)+(contain?240:0),(ps[i][1]-y)/h*(contain?475:560)+(contain?38:0)]
+ const scale=contain?Math.min(810/(w*(b.aspect||1)),455/h):1
+ const pt=i=>contain?[500+(ps[i][0]-x-w/2)*scale*(b.aspect||1),280+(ps[i][1]-y-h/2)*scale]:[ps[i][0]*1000,ps[i][1]*560]
  let g=''
  for(let [a,d] of [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[27,31],[28,32]])if(ps[a][2]>.4&&ps[d][2]>.4)g+=line(pt(a),pt(d),a%2?c:'#61e3ce',contain?13:4)
  for(let i of [11,12,13,14,15,16,23,24,25,26,27,28,31,32])if(ps[i][2]>.4)g+=dot(pt(i),contain?9:5,'#fff')

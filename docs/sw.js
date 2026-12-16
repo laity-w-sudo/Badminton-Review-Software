@@ -1,4 +1,4 @@
-const prefix='laity-review-',cacheName=prefix+'1.0.0'
+const prefix='laity-review-',cacheName=prefix+'1.0.0-release'
 const files=['./','index.html','app.css','app.mjs','art.mjs','engine.mjs','coach.mjs','scan.mjs','icon-192.png','icon-512.png','app.webmanifest','assets/pose.task','assets/vision.mjs',...['','_nosimd'].flatMap(n=>['js','wasm'].map(ext=>'assets/wasm/vision_wasm'+n+'_internal.'+ext))]
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(cacheName)

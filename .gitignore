@@ -1,0 +1,15 @@
+build/
+node_modules/
+*.jks
+*.keystore
+*.p12
+*.p8
+*.pass
+*.mobileprovision
+*.apk
+*.ipa
+*.mp4
+*.mov
+*.xcuserstate
+.DS_Store
+.env*
